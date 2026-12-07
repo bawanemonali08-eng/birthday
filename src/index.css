@@ -1,0 +1,165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Concept: पैठणीच्या रंगांची रात्र. गडद वाईन पार्श्वभूमी, हळदी-सोनेरी प्रकाश,
+   नकाशाच्या सीनमध्ये मोरपंखी. काचेसारखे (glass) कार्ड्स आणि bento मांडणी. */
+:root {
+  color-scheme: dark;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  @apply bg-night font-body text-ivory antialiased;
+  font-size: 17px;
+  line-height: 1.7;
+  overflow-x: clip;
+  margin: 0;
+}
+::selection {
+  background: theme("colors.haldi");
+  color: theme("colors.ink");
+}
+:focus-visible {
+  outline: 2px solid theme("colors.haldi");
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@layer components {
+  .gutter {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .glass {
+    @apply border border-ivory/15 bg-ivory/[.06] backdrop-blur-xl;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 241, 214, 0.08);
+  }
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-[1.05rem] font-bold no-underline;
+    transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 0.25s ease, background 0.25s ease;
+  }
+  .btn:hover {
+    transform: translateY(-2px) scale(1.03);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-50;
+    transform: none;
+  }
+  .btn-gold {
+    @apply text-ink;
+    background: linear-gradient(135deg, #ffd45a, #e9a21a);
+    box-shadow: 0 8px 28px rgba(245, 182, 10, 0.3);
+  }
+  .btn-ghost {
+    @apply border-[1.5px] border-gold/60 bg-ivory/5 text-ivory hover:bg-gold/15;
+  }
+  .field {
+    @apply w-full rounded-xl border border-gold/35 bg-ivory/[.07] px-4 py-3 text-[1.05rem] text-ivory placeholder:text-ivory/45;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .field:focus {
+    @apply border-haldi bg-ivory/[.12] outline-none;
+  }
+  .gold-text {
+    color: theme("colors.gold");
+    background: linear-gradient(100deg, #b8860b 0%, #ffe08a 30%, #e9b949 50%, #fff3c4 65%, #c99a2e 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  @supports (-webkit-background-clip: text) {
+    .gold-text {
+      color: transparent;
+      animation: shine 7s linear infinite;
+    }
+  }
+}
+
+/* ---------- reveal (स्क्रोल केल्यावर उमलणारे घटक) ---------- */
+.rv {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms),
+    transform 1.15s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), filter 1s ease var(--d, 0ms);
+}
+.rv-up { transform: translate3d(0, 48px, 0); }
+.rv-left { transform: translate3d(-64px, 0, 0); }
+.rv-right { transform: translate3d(64px, 0, 0); }
+.rv-zoom { transform: scale(0.84); }
+.rv-blur { filter: blur(12px); transform: translate3d(0, 22px, 0); }
+.rv-flip { transform: perspective(900px) rotateX(-75deg); transform-origin: 50% 0; }
+.rv.in { opacity: 1; transform: none; filter: none; }
+
+/* ---------- animations ---------- */
+.hero-in {
+  animation: fadeUp 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--t0, 1.8s) + var(--i, 0) * 0.2s);
+}
+.name-in {
+  display: inline-block;
+  animation: nameIn 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--t0, 1.8s) + 0.5s);
+}
+.spin { animation: spin 120s linear infinite; }
+.swing { transform-box: fill-box; transform-origin: 50% 0; animation: swing 3.8s ease-in-out infinite; }
+.cue { animation: cue 2s ease-in-out infinite; }
+.float { animation: float 5s ease-in-out infinite; }
+.blob { animation: blob 18s ease-in-out infinite alternate; }
+.pop { animation: pop 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.tick { display: inline-block; animation: tick 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.smoke { opacity: 0; animation: smoke 2.6s ease-out forwards; }
+.pulse { transform-box: fill-box; transform-origin: 50% 50%; animation: pulse 2.4s ease-out infinite; }
+
+.flame { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(0); transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.flame.on { transform: scale(1); }
+.fl { transform-box: fill-box; transform-origin: 50% 100%; }
+.flame.on .fl { animation: flick 0.16s ease-in-out infinite alternate; }
+
+.gate-half {
+  width: 50%;
+  height: 100%;
+  transition: transform 1.9s cubic-bezier(0.75, 0, 0.2, 1);
+  background: radial-gradient(circle at 50% 50%, rgba(233, 185, 73, 0.28) 0 2px, transparent 3px) 0 0 / 30px 30px,
+    linear-gradient(180deg, #4a1226, #2a0a18);
+}
+.gate-l { border-right: 3px solid #e9b949; box-shadow: inset -40px 0 80px rgba(0, 0, 0, 0.4); }
+.gate-r { border-left: 3px solid #e9b949; box-shadow: inset 40px 0 80px rgba(0, 0, 0, 0.4); }
+.gate.open .gate-l { transform: translateX(-101%); }
+.gate.open .gate-r { transform: translateX(101%); }
+.gate-center { transition: opacity 0.7s ease, transform 1.2s ease; }
+.gate.open .gate-center { opacity: 0; transform: scale(1.3); }
+
+.pg-item { opacity: 0.35; transition: opacity 0.7s ease; }
+.pg-item.on { opacity: 1; }
+.pg-node { transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.6s ease, background 0.6s ease; }
+.pg-item.on .pg-node {
+  transform: scale(1.25);
+  background: theme("colors.haldi");
+  box-shadow: 0 0 0 6px rgba(245, 182, 10, 0.18), 0 0 24px rgba(245, 182, 10, 0.7);
+}
+
+@keyframes shine { from { background-position: 220% 0; } to { background-position: -220% 0; } }
+@keyframes fadeUp { from { opacity: 0; transform: translate3d(0, 30px, 0); } to { opacity: 1; transform: none; } }
+@keyframes nameIn { from { opacity: 0; filter: blur(20px); transform: scale(1.3) translate3d(0, 24px, 0); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes cue { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes blob { from { transform: translate3d(-6%, -4%, 0) scale(1); } to { transform: translate3d(8%, 6%, 0) scale(1.18); } }
+@keyframes flick { from { transform: scale(1, 1) rotate(-2deg); } to { transform: scale(0.94, 1.07) rotate(2deg); } }
+@keyframes smoke { 0% { opacity: 0.75; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-60px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes tick { from { opacity: 0; transform: translateY(-35%); } to { opacity: 1; transform: none; } }
+@keyframes pulse { 0% { transform: scale(0.3); opacity: 0.9; } 100% { transform: scale(2.6); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rv { opacity: 1; transform: none; filter: none; transition: none; }
+  .hero-in, .name-in, .spin, .swing, .cue, .float, .blob, .tick, .pop, .gold-text { animation: none !important; }
+  .pulse { animation: none; opacity: 0.4; }
+}
